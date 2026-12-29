@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>Gift Sniper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('gs_theme');
+      var tgDark = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.colorScheme === 'dark';
+      if (saved === 'dark' || (!saved && tgDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Manrope"', '"SF Pro Display"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      colors: {
+        emerald2: '#134E36',
+        emeraldDeep: '#0C3B28',
+        lime2: '#C8F068',
+        ink: '#111815',
+      }
+    }
+  }
+};
+</script>
+<style>
+  :root {
+    --bg-page: #F2F6F4;
+    --bg-card: #FFFFFF;
+    --bg-mint: #E2EFE7;
+    --bg-sub: #F2F6F4;
+    --border-soft: rgba(17, 24, 21, 0.06);
+    --text-main: #0F1714;
+    --text-muted: #64736B;
+    --shadow-card: 0 2px 12px rgba(15, 23, 20, 0.045);
+    --shadow-nav: 0 14px 32px rgba(15, 23, 20, 0.22);
+    --nav-bg: #101714;
+    --nav-border: rgba(255, 255, 255, 0.09);
+    --nav-active-bg: #FFFFFF;
+    --nav-active-text: #0F1714;
+    --nav-inactive-text: rgba(255, 255, 255, 0.62);
+    --btn-cta-bg: #0F1714;
+    --btn-cta-text: #FFFFFF;
+    --accent-emerald: #134E36;
+    --safe-top: max(12px, env(safe-area-inset-top), calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)));
+    --safe-bottom: max(14px, env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px));
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364736B' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .dark {
+    --bg-page: #09100D;
+    --bg-card: #121C17;
+    --bg-mint: #192922;
+    --bg-sub: #0D1612;
+    --border-soft: rgba(255, 255, 255, 0.07);
+    --text-main: #F1F6F3;
+    --text-muted: #8CA096;
+    --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.34);
+    --shadow-nav: 0 14px 36px rgba(0, 0, 0, 0.56);
+    --nav-bg: #16231D;
+    --nav-border: rgba(255, 255, 255, 0.11);
+    --nav-active-bg: #F1F6F3;
+    --nav-active-text: #09100D;
+    --nav-inactive-text: rgba(241, 246, 243, 0.58);
+    --btn-cta-bg: #C8F068;
+    --btn-cta-text: #09100D;
+    --accent-emerald: #C8F068;
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238CA096' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    transition: background-color .22s ease, color .22s ease;
+  }
+  button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input, select {
+    font-size: 16px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select.mobile-select {
+    background-image: var(--select-arrow);
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+  }
+  .app-shell {
+    padding-top: var(--safe-top);
+    padding-bottom: calc(98px + var(--safe-bottom));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .floating-nav {
+    bottom: var(--safe-bottom);
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .sheet-top-btn { top: max(14px, var(--safe-top)); }
+  .sheet-cta-wrap {
+    padding-bottom: var(--safe-bottom);
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    background: linear-gradient(to top, var(--bg-page) 82%, transparent);
+  }
+  .sheet-body-pad { padding-bottom: calc(98px + var(--safe-bottom)); }
+  .toast-pos { top: max(14px, var(--safe-top)); }
+  .surface-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-card);
+  }
+  .surface-mint { background-color: var(--bg-mint); }
+  .surface-sub { background-color: var(--bg-sub); border: 1px solid var(--border-soft); }
+  .text-main { color: var(--text-main); }
+  .text-muted { color: var(--text-muted); }
+  .accent-text { color: var(--accent-emerald); }
+  .hero-banner {
+    background-color: #0D442F;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: 0 12px 30px rgba(13, 68, 47, 0.18);
+  }
+  .dark .hero-banner {
+    border: 1px solid rgba(200, 240, 104, 0.14);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  }
+  .hero-scrim {
+    background: linear-gradient(95deg, rgba(8, 39, 27, 0.96) 0%, rgba(11, 52, 36, 0.88) 46%, rgba(11, 52, 36, 0.14) 100%);
+  }
+  .profile-banner {
+    background: linear-gradient(135deg, #0B3A28 0%, #134E36 60%, #1C6649 100%);
+  }
+  .nav-capsule {
+    background-color: var(--nav-bg);
+    border: 1px solid var(--nav-border);
+    box-shadow: var(--shadow-nav);
+  }
+  .nav-btn {
+    color: var(--nav-inactive-text);
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    transition: background-color .18s ease, color .18s ease, padding .18s ease;
+  }
+  .nav-btn .nav-label { display: none; }
+  .nav-btn.is-active {
+    background-color: var(--nav-active-bg);
+    color: var(--nav-active-text);
+    padding: 0 16px;
+  }
+  .nav-btn.is-active .nav-label { display: inline; }
+  .cta-primary {
+    background-color: var(--btn-cta-bg);
+    color: var(--btn-cta-text);
+  }
+  .collection-disc { background-color: var(--disc-bg, #E8F0FC); color: #111815; }
+  .dark .collection-disc { background-color: rgba(200, 240, 104, 0.12); color: #C8F068; }
+  .collections-strip {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .collections-strip > button { scroll-snap-align: start; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .noscroll::-webkit-scrollbar { display: none; }
+  .noscroll { scrollbar-width: none; }
+  .blurred { filter: blur(7px); user-select: none; pointer-events: none; }
+  #sheet {
+    transition: transform .26s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color: var(--bg-page);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .mystery-light { display: block; }
+  .mystery-dark { display: none; }
+  .dark .mystery-light { display: none; }
+  .dark .mystery-dark { display: block; }
+  .live { animation: ring 1.4s infinite; }
+  @keyframes ring {
+    from { box-shadow: 0 0 0 0 rgba(200, 240, 104, 0.55); }
+    to { box-shadow: 0 0 0 14px rgba(200, 240, 104, 0); }
+  }
+  .icon-sun { display: none; }
+  .icon-moon { display: block; }
+  .dark .icon-sun { display: block; }
+  .dark .icon-moon { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #sheet, .nav-btn, html, body { transition: none; }
+    .live { animation: none; }
+  }
+</style>
+</head>
+<body class="font-sans antialiased">
+<div class="app-shell max-w-md mx-auto">
+
+  <header class="flex items-center gap-2.5">
+    <div id="avatar" class="w-11 h-11 rounded-full surface-mint flex items-center justify-center font-extrabold text-[15px] accent-text overflow-hidden shrink-0"></div>
+    <div class="flex-1 min-w-0">
+      <div id="status" class="text-[11px] font-medium text-muted leading-tight truncate">Загрузка…</div>
+      <div id="username" class="font-bold text-[15px] text-main truncate leading-snug"></div>
+    </div>
+    <button id="themeToggle" type="button" class="w-11 h-11 rounded-full surface-card flex items-center justify-center text-main shrink-0 active:scale-95 transition-transform" aria-label="Переключить тему">
+      <svg class="icon-moon w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      <svg class="icon-sun w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+    </button>
+    <button id="bell" type="button" class="relative w-11 h-11 rounded-full surface-card flex items-center justify-center text-main shrink-0 active:scale-95 transition-transform" aria-label="Уведомления">
+      <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg>
+      <span id="dot" class="hidden absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#121C17]"></span>
+    </button>
+  </header>
+
+  <!-- ЛЕНТА -->
+  <section id="tab-feed">
+    <h1 class="mt-4 text-[22px] sm:text-[24px] leading-[1.24] tracking-[-0.025em]">
+      <span class="font-medium text-muted">Привет,</span> <span id="helloName" class="font-bold text-main">снайпер</span><br>
+      <span class="font-extrabold text-main">Лови первым,</span> <span class="font-medium text-muted">пока не забрали</span>
+    </h1>
+
+    <div class="mt-4 flex items-center gap-1.5 surface-card rounded-full p-1.5 pl-4">
+      <svg class="w-4 h-4 text-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" enterkeyhint="search" autocomplete="off" class="flex-1 min-w-0 px-1.5 py-2 outline-none font-medium bg-transparent text-main placeholder:text-muted placeholder:text-[14px]" placeholder="Модель, фон или символ">
+      <button id="openSchemes" type="button" class="bg-emerald2 text-white text-[13px] font-semibold rounded-full px-4 h-11 whitespace-nowrap shrink-0 active:scale-95 transition-transform">Схемы</button>
+    </div>
+
+    <div class="relative overflow-hidden mt-4 rounded-[26px] hero-banner text-white min-h-[168px] flex items-center">
+      <img src="/static/assets/hero-gift.jpg" alt="" class="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none" loading="eager">
+      <div class="hero-scrim absolute inset-0 pointer-events-none"></div>
+      <div class="relative z-10 p-5 max-w-[68%]">
+        <span class="inline-flex items-center gap-1.5 bg-lime2 text-ink text-[10.5px] font-extrabold rounded-full px-2.5 py-1 tracking-[0.03em] whitespace-nowrap">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+          <span>LIVE RADAR</span>
+        </span>
+        <div class="mt-3 text-[38px] leading-none font-extrabold tracking-tight font-mono tabular" id="today">0</div>
+        <div class="mt-1.5 text-[12.5px] text-white/80 font-medium leading-snug">подарков поймано сегодня</div>
+        <button id="snipe" type="button" class="mt-3.5 inline-flex items-center gap-1.5 bg-white text-ink font-bold text-[13px] rounded-full px-5 h-10 active:scale-95 transition-transform whitespace-nowrap">
+          <span>Снайпить</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-5 mb-2 flex items-center justify-between">
+      <h2 class="font-bold text-[17px] tracking-tight text-main">Коллекции</h2>
+      <button id="resetCollection" type="button" class="min-h-[44px] px-2 -mr-2 text-[13px] font-semibold accent-text inline-flex items-center gap-0.5">Все <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg></button>
+    </div>
+    <div id="collections" class="collections-strip noscroll -mx-4 px-4 flex gap-2.5 overflow-x-auto pb-1"></div>
+
+    <div class="mt-4 mb-2.5 flex items-baseline justify-between">
+      <h2 class="font-bold text-[17px] tracking-tight text-main">Свежие лоты</h2>
+      <span id="lotsCount" class="text-xs font-medium text-muted font-mono tabular"></span>
+    </div>
+    <div id="grid" class="grid grid-cols-2 gap-2.5"></div>
+  </section>
+
+  <!-- СХЕМЫ -->
+  <section id="tab-schemes" class="hidden">
+    <h1 class="mt-4 text-[24px] font-extrabold tracking-tight text-main">Схемы</h1>
+    <p class="mt-1 text-[13.5px] text-muted">Бот пришлёт уведомление в ЛС, когда найдётся подходящий лот.</p>
+    <form id="subForm" class="mt-4 surface-card rounded-[24px] p-4 space-y-3">
+      <select id="subCollection" class="mobile-select w-full surface-sub rounded-2xl px-3.5 h-12 font-medium text-main outline-none"></select>
+      <input id="subBackdrop" maxlength="40" autocomplete="off" class="w-full surface-sub rounded-2xl px-3.5 h-12 font-medium text-main placeholder:text-muted placeholder:text-[14px] outline-none" placeholder="Фон, например Onyx Black">
+      <select id="subRarity" class="mobile-select w-full surface-sub rounded-2xl px-3.5 h-12 font-medium text-main outline-none">
+        <option value="">Любая редкость фона</option>
+        <option value="2">Фон не чаще 2%</option>
+        <option value="1.5">Фон не чаще 1.5%</option>
+        <option value="1">Фон не чаще 1%</option>
+      </select>
+      <button type="submit" class="w-full cta-primary rounded-full h-12 text-[14.5px] font-bold active:scale-[0.98] transition-transform">Добавить схему</button>
+    </form>
+    <div id="subs" class="mt-4 space-y-2.5"></div>
+  </section>
+
+  <!-- ПРОФИЛЬ -->
+  <section id="tab-profile" class="hidden">
+    <h1 class="mt-4 text-[24px] font-extrabold tracking-tight text-main">Профиль</h1>
+    <div class="relative overflow-hidden mt-4 rounded-[26px] profile-banner text-white p-5 flex items-center justify-between gap-4">
+      <div class="min-w-0">
+        <div class="text-xs font-medium text-white/75">Статус доступа</div>
+        <div id="profileStatus" class="text-[22px] font-extrabold mt-1 tracking-tight leading-tight"></div>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-white/12 flex items-center justify-center shrink-0">
+        <svg class="w-6 h-6 text-lime2" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12l4 6-10 12L2 9l4-6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 9h20M12 21 8 9l4-6 4 6-4 12Z"/></svg>
+      </div>
+    </div>
+    <button id="pay" type="button" class="mt-4 w-full cta-primary rounded-full h-[52px] text-[15px] font-bold active:scale-[0.98] transition-transform"></button>
+  </section>
+</div>
+
+<nav class="floating-nav fixed inset-x-0 z-20 flex justify-center items-center gap-2.5 pointer-events-none">
+  <div class="nav-capsule pointer-events-auto flex items-center gap-1 rounded-full p-1.5 backdrop-blur-md">
+    <button type="button" data-tab="feed" aria-label="Лента" class="nav nav-btn rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10.5 9-7 9 7V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      <span class="nav-label">Лента</span>
+    </button>
+    <button type="button" data-tab="schemes" aria-label="Схемы" class="nav nav-btn rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41 11 3.83V3H3v8h.83l9.58 9.59a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.83Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+      <span class="nav-label">Схемы</span>
+    </button>
+    <button type="button" data-tab="profile" aria-label="Профиль" class="nav nav-btn rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+      <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 20a8 8 0 0 1 16 0"/></svg>
+      <span class="nav-label">Профиль</span>
+    </button>
+  </div>
+  <button id="sniper" type="button" class="pointer-events-auto w-[54px] h-[54px] rounded-full bg-lime2 text-emeraldDeep shadow-lg flex items-center justify-center shrink-0 active:scale-95 transition-transform" aria-label="Активный снайп">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path stroke-linecap="round" d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+  </button>
+</nav>
+
+<div id="sheet" class="fixed inset-0 z-30 overflow-y-auto translate-y-full" aria-hidden="true">
+  <div id="sheetBody" class="sheet-body-pad max-w-md mx-auto"></div>
+  <div class="sheet-cta-wrap fixed bottom-0 inset-x-0 pt-4">
+    <div class="max-w-md mx-auto">
+      <button id="action" type="button" class="w-full cta-primary rounded-full h-[52px] text-[15px] font-bold disabled:opacity-40 active:scale-[0.98] transition-transform"></button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast-pos hidden fixed inset-x-4 z-40 mx-auto max-w-sm bg-ink text-white dark:bg-[#F1F6F3] dark:text-[#09100D] text-sm font-medium text-center rounded-2xl p-3.5 shadow-xl pointer-events-none"></div>
+
+<script>
+const tg = window.Telegram?.WebApp || {
+  ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {},
+  initData: '', initDataUnsafe: {}, colorScheme: 'light',
+  HapticFeedback: null, BackButton: null, showAlert: (m) => console.log(m),
+  openTelegramLink: () => {}, onEvent: () => {}
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = { me: null, lots: [], collection: '', q: '', tab: 'feed', open: null, sniper: false,
+                lastId: null, gridKey: '', skew: 0 };
+
+const COLLECTION_ICONS = {
+  '': '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  IceCream: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11a5 5 0 0 1 10 0v1a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-1Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m8.5 14 3.5 7 3.5-7"/></svg>',
+  SwagBag: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l1 13H5L6 7Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 7a3 3 0 0 1 6 0"/></svg>',
+  SnoopDogg: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17h18l-2-10-4.5 3.5L12 5 9.5 10.5 5 7 3 17Z"/><path stroke-linecap="round" d="M4 20h16"/></svg>',
+  default: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'
+};
+
+const STAR_SVG = '<svg class="w-4 h-4 inline -mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="m12 2.5 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5Z"/></svg>';
+const LOCK_SVG = '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+function mysteryImg(cls) {
+  return `<img src="/static/assets/mystery-light.jpg" alt="" class="mystery-light ${cls} object-cover" loading="lazy">` +
+         `<img src="/static/assets/mystery-dark.jpg" alt="" class="mystery-dark ${cls} object-cover" loading="lazy">`;
+}
+
+function handleImgFallback(img) {
+  const wrap = document.createElement('div');
+  wrap.className = 'w-full h-full';
+  wrap.innerHTML = mysteryImg('w-full h-full');
+  img.replaceWith(wrap);
+}
+
+const picture = (lot, cls) => lot.image
+  ? `<img src="${esc(lot.image)}" alt="" loading="lazy" class="${cls} object-cover" onerror="handleImgFallback(this)">`
+  : mysteryImg(cls);
+
+function syncSafeAreas() {
+  const root = document.documentElement.style;
+  if (tg.safeAreaInset) {
+    root.setProperty('--tg-safe-area-inset-top', `${tg.safeAreaInset.top || 0}px`);
+    root.setProperty('--tg-safe-area-inset-bottom', `${tg.safeAreaInset.bottom || 0}px`);
+  }
+  if (tg.contentSafeAreaInset) {
+    root.setProperty('--tg-content-safe-area-inset-top', `${tg.contentSafeAreaInset.top || 0}px`);
+  }
+}
+
+function syncThemeColors() {
+  const dark = document.documentElement.classList.contains('dark');
+  const bg = dark ? '#09100D' : '#F2F6F4';
+  try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch (e) {}
+}
+
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('gs_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+  syncThemeColors();
+  tg.HapticFeedback?.selectionChanged?.();
+}
+
+tg.ready(); tg.expand(); syncThemeColors(); syncSafeAreas();
+try {
+  tg.onEvent?.('safeAreaChanged', syncSafeAreas);
+  tg.onEvent?.('contentSafeAreaChanged', syncSafeAreas);
+} catch (e) {}
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch(path, {
+    method,
+    headers: { Authorization: 'tma ' + tg.initData, ...(body && { 'Content-Type': 'application/json' }) },
+    body: body && JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(typeof data.detail === 'string' ? data.detail : 'Ошибка'), { status: res.status });
+  return data;
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.remove('hidden');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => $('toast').classList.add('hidden'), 2800);
+}
+const haptic = type => tg.HapticFeedback?.notificationOccurred?.(type);
+const now = () => Math.floor(Date.now() / 1000) + state.skew;
+const hasAccess = () => state.me && Math.max(state.me.trial_until, state.me.sub_until) > now();
+
+function statusText() {
+  const { sub_until, trial_until } = state.me;
+  if (sub_until > now()) return 'PRO до ' + new Date(sub_until * 1000).toLocaleDateString('ru-RU');
+  const left = trial_until - now();
+  if (left > 0) return `Триал: ${Math.floor(left / 3600)} ч ${Math.floor(left % 3600 / 60)} мин`;
+  return 'Доступ закончился';
+}
+
+function renderHeader() {
+  const u = tg.initDataUnsafe?.user || {};
+  $('username').textContent = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Гость';
+  $('helloName').textContent = u.first_name || 'снайпер';
+  $('avatar').innerHTML = u.photo_url ? `<img src="${esc(u.photo_url)}" class="w-full h-full object-cover" alt="">` : esc((u.first_name || 'S')[0]);
+  if (!state.me) return;
+  $('status').textContent = statusText();
+  $('profileStatus').textContent = statusText();
+  $('pay').innerHTML = `Оплатить 30 дней — ${state.me.price} ${STAR_SVG}`;
+}
+
+function renderCollections() {
+  const items = [{ slug: '', title: 'Все', color: '#ECE8F7' }, ...state.me.collections];
+  $('collections').innerHTML = items.map(c => {
+    const iconSvg = COLLECTION_ICONS[c.slug] || COLLECTION_ICONS.default;
+    const isActive = c.slug === state.collection;
+    return `
+    <button type="button" data-slug="${esc(c.slug)}" class="shrink-0 w-[82px] surface-card rounded-[20px] py-2.5 px-1.5 flex flex-col items-center gap-2 transition-colors active:scale-95 ${isActive ? '!border-emerald2 dark:!border-lime2 ring-1 ring-emerald2 dark:ring-lime2' : ''}">
+      <span class="collection-disc w-12 h-12 rounded-full flex items-center justify-center" style="--disc-bg:${esc(c.color || '#E8F0FC')}">${iconSvg}</span>
+      <span class="text-[11px] font-semibold text-main text-center leading-tight line-clamp-1">${esc(c.title)}</span>
+    </button>`;
+  }).join('');
+}
+
+const rarity = v => v == null ? '' : ` ${v}%`;
+
+function renderGrid() {
+  const key = JSON.stringify(state.lots);
+  if (key === state.gridKey) return;
+  state.gridKey = key;
+  $('lotsCount').textContent = state.lots.length ? `${state.lots.length}` : '';
+  $('grid').innerHTML = state.lots.map(l => `
+    <article data-id="${l.id}" class="surface-card rounded-[22px] p-2 flex flex-col min-w-0 ${l.state === 'taken' ? 'opacity-55' : 'cursor-pointer active:scale-[0.98] transition-transform'}">
+      <div class="aspect-square rounded-[16px] surface-mint overflow-hidden">${picture(l, 'w-full h-full')}</div>
+      <div class="px-1 pt-2.5 flex-1 flex flex-col min-w-0">
+        <div class="font-bold text-[13.5px] text-main truncate">${esc(l.title)}</div>
+        <div class="text-[11.5px] text-muted font-mono tabular">#${esc(l.num)}</div>
+        <span class="inline-block self-start max-w-full truncate mt-1.5 bg-lime2 text-ink rounded-full px-2.5 py-0.5 text-[10px] font-bold">${esc(l.backdrop)}${rarity(l.backdrop_rarity)}</span>
+        <div class="flex items-center justify-between mt-auto pt-2 gap-1">
+          <span class="text-[11.5px] font-semibold truncate ${l.state === 'mine' ? 'accent-text' : 'text-muted'}">${{ available: 'Свободен', taken: 'Забрали', mine: 'Ваш' }[l.state]}</span>
+          <button type="button" data-grab="${l.id}" ${l.state === 'taken' ? 'disabled' : ''} aria-label="${l.state === 'mine' ? 'Открыть' : 'Забрать'}" class="w-10 h-10 rounded-full bg-emerald2 text-white text-[18px] font-bold leading-none flex items-center justify-center shrink-0 active:scale-90 transition-transform disabled:opacity-40">${l.state === 'mine' ? '→' : '+'}</button>
+        </div>
+      </div>
+    </article>`).join('') || `<div class="col-span-2 surface-card rounded-[24px] p-8 text-center text-muted text-sm flex flex-col items-center gap-2"><svg class="w-7 h-7 accent-text" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg><span>Пока пусто. Радар ждёт новые подарки…</span></div>`;
+}
+
+function sellerBlock(l) {
+  if (l.state !== 'mine') {
+    return `<div class="relative surface-card rounded-[22px] p-4">
+      <div class="blurred flex items-center gap-3"><div class="w-11 h-11 rounded-full surface-mint"></div><div><div class="font-bold text-main">Владелец скрыт</div><div class="text-sm text-muted">@xxxxxxxxxx</div></div></div>
+      <div class="absolute inset-0 flex items-center justify-center gap-2 text-sm font-bold text-main">${LOCK_SVG}<span>${l.state === 'taken' ? 'Забрали' : 'Откроется после захвата'}</span></div></div>`;
+  }
+  const left = Math.max(0, l.expires_at - now());
+  return `<div class="surface-card rounded-[22px] p-4 space-y-1.5">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted">Владелец</div>
+        <div class="font-bold text-[15px] text-main truncate">${esc(l.owner_name)}</div>
+        <div class="accent-text font-semibold text-sm select-all">@${esc(l.owner_username)}</div>
+      </div>
+      <button type="button" data-copy="@${esc(l.owner_username)}" class="px-3.5 h-10 rounded-full surface-sub text-xs font-semibold text-main shrink-0 active:scale-95 transition-transform">Копировать</button>
+    </div>
+    ${l.nft_url ? `<button type="button" data-nft="${esc(l.nft_url)}" class="inline-flex items-center gap-1 text-xs font-mono text-muted active:opacity-70 break-all text-left">${esc(l.nft_url.replace('https://', ''))} ↗</button>` : ''}
+    ${l.contacted ? '' : `<div class="pt-0.5 text-xs text-muted">Напишите в течение <b id="timer" class="font-mono tabular text-main">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b>, иначе лот вернётся в ленту</div>`}
+  </div>`;
+}
+
+function renderSheet() {
+  const l = state.open;
+  if (!l) return;
+  const chips = [['Model', l.model, l.model_rarity], ['Backdrop', l.backdrop, l.backdrop_rarity], ['Symbol', l.symbol, l.symbol_rarity]];
+  $('sheetBody').innerHTML = `
+    <div class="relative surface-mint rounded-b-[2rem] overflow-hidden h-[300px]">
+      ${picture(l, 'w-full h-full')}
+      <button id="close" type="button" class="sheet-top-btn absolute left-4 w-11 h-11 rounded-full surface-card text-main flex items-center justify-center text-lg font-bold active:scale-95 transition-transform" aria-label="Назад">←</button>
+      <button id="sheetTheme" type="button" class="sheet-top-btn absolute right-4 w-11 h-11 rounded-full surface-card text-main flex items-center justify-center active:scale-95 transition-transform" aria-label="Переключить тему">
+        <svg class="icon-moon w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <svg class="icon-sun w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+      </button>
+    </div>
+    <div class="px-4 pt-4 space-y-3">
+      <div>
+        <h2 class="text-[22px] font-extrabold tracking-tight text-main leading-tight">${esc(l.title)} <span class="font-mono tabular text-muted font-bold">#${esc(l.num)}</span></h2>
+        <span class="inline-block mt-1.5 bg-lime2 text-ink rounded-full px-3 py-1 text-xs font-bold">Фон${rarity(l.backdrop_rarity)}</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2">${chips.map(([name, value, r]) => `
+        <div class="surface-card rounded-[18px] p-2.5 text-center min-w-0">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-muted">${name}</div>
+          <div class="text-[12px] font-bold text-main mt-1 leading-tight break-words">${esc(value) || '—'}</div>
+          <div class="text-[10.5px] font-mono tabular accent-text font-semibold mt-1">${rarity(r)}</div>
+        </div>`).join('')}</div>
+      ${sellerBlock(l)}
+    </div>`;
+  const button = $('action');
+  button.disabled = l.state === 'taken';
+  button.innerHTML = l.state === 'mine' ? 'Написать в ЛС'
+    : l.state === 'taken' ? 'Забрали'
+    : hasAccess() ? 'Забрать лот' : `Оплатить доступ — ${state.me.price} ${STAR_SVG}`;
+}
+
+function openSheet(lot) {
+  state.open = lot;
+  renderSheet();
+  $('sheet').scrollTop = 0;
+  $('sheet').setAttribute('aria-hidden', 'false');
+  $('sheet').classList.remove('translate-y-full');
+  document.body.style.overflow = 'hidden';
+  tg.BackButton?.show();
+}
+function closeSheet() {
+  state.open = null;
+  $('sheet').setAttribute('aria-hidden', 'true');
+  $('sheet').classList.add('translate-y-full');
+  document.body.style.overflow = '';
+  tg.BackButton?.hide();
+}
+
+async function pay() {
+  try {
+    await api('/api/subscribe', 'POST');
+    tg.showAlert('Счёт отправлен в чат с ботом.', () => tg.close());
+  } catch (e) { toast(e.message); }
+}
+
+let busy = false;
+async function grab(id) {
+  if (busy) return;
+  if (!hasAccess()) return pay();
+  busy = true;
+  try {
+    openSheet(await api(`/api/lots/${id}/claim`, 'POST'));
+    haptic('success');
+  } catch (e) {
+    haptic('error');
+    toast(e.message);
+    if (e.status === 409 && state.open?.id === id) { state.open = { ...state.open, state: 'taken' }; renderSheet(); }
+  } finally { busy = false; loadLots(); }
+}
+
+async function writeOwner() {
+  if (busy) return;
+  busy = true;
+  try {
+    const lot = await api(`/api/lots/${state.open.id}/contact`, 'POST');
+    state.open = lot; renderSheet();
+    tg.openTelegramLink(`https://t.me/${lot.owner_username}`);
+  } catch (e) { toast(e.message); }
+  finally { busy = false; }
+}
+
+let requestNo = 0;
+async function loadLots() {
+  const no = ++requestNo;
+  const data = await api(`/api/lots?${new URLSearchParams({ collection: state.collection, q: state.q })}`);
+  if (no !== requestNo) return;
+  state.lots = data.lots;
+  $('today').textContent = data.today;
+  renderGrid();
+  if (!state.collection && !state.q) {
+    const top = data.lots[0]?.id || 0;
+    if (state.lastId !== null && top > state.lastId) {
+      $('dot').classList.remove('hidden');
+      if (state.sniper && !state.open) { haptic('warning'); openSheet(data.lots[0]); }
+    }
+    state.lastId = top;
+  }
+}
+
+async function refreshOpen() {
+  if (!state.open || busy) return;
+  const id = state.open.id;
+  const fresh = await api(`/api/lots/${id}`);
+  if (state.open?.id !== id) return;
+  const changed = fresh.state !== state.open.state || fresh.contacted !== state.open.contacted;
+  state.open = fresh;
+  if (changed) renderSheet();
+}
+
+async function tick() {
+  try { if (!document.hidden) { await loadLots(); await refreshOpen(); } } catch (e) {}
+  setTimeout(tick, state.sniper ? 1500 : 4000);
+}
+
+setInterval(() => {
+  const el = $('timer');
+  if (el && state.open?.expires_at) {
+    const left = Math.max(0, state.open.expires_at - now());
+    el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  }
+  if (state.me) renderHeader();
+}, 1000);
+
+function renderSubs(subs) {
+  const title = slug => state.me.collections.find(c => c.slug === slug)?.title || slug || 'Все коллекции';
+  $('subs').innerHTML = subs.map(s => `
+    <div class="surface-card rounded-[20px] p-3.5 flex items-center gap-3">
+      <div class="flex-1 text-sm min-w-0"><div class="font-bold text-main truncate">${esc(title(s.collection))}</div>
+        <div class="text-xs text-muted mt-0.5 truncate">${esc(s.backdrop) || 'Любой фон'}${s.max_rarity ? ` · ≤ ${s.max_rarity}%` : ''}</div></div>
+      <button type="button" data-del="${s.id}" aria-label="Удалить схему" class="w-11 h-11 rounded-full surface-sub text-main font-semibold shrink-0 active:scale-95 transition-transform">✕</button>
+    </div>`).join('') || '<p class="text-sm text-muted text-center py-4">Схем пока нет</p>';
+}
+
+async function showTab(tab) {
+  state.tab = tab;
+  ['feed', 'schemes', 'profile'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('is-active', b.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  if (tab === 'schemes' && state.me) renderSubs(await api('/api/subscriptions').catch(() => []));
+}
+
+function openNewest() {
+  const lot = state.lots.find(l => l.state === 'available');
+  lot ? openSheet(lot) : toast('Свободных лотов пока нет');
+}
+
+$('themeToggle').onclick = toggleTheme;
+document.querySelectorAll('.nav').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$('openSchemes').onclick = () => showTab('schemes');
+$('bell').onclick = () => { $('dot').classList.add('hidden'); showTab('schemes'); };
+$('snipe').onclick = openNewest;
+$('pay').onclick = pay;
+$('resetCollection').onclick = () => { state.collection = ''; renderCollections(); loadLots(); };
+$('sniper').onclick = () => {
+  state.sniper = !state.sniper;
+  $('sniper').classList.toggle('live', state.sniper);
+  $('sniper').classList.toggle('bg-emerald2', state.sniper);
+  $('sniper').classList.toggle('text-lime2', state.sniper);
+  $('sniper').classList.toggle('bg-lime2', !state.sniper);
+  $('sniper').classList.toggle('text-emeraldDeep', !state.sniper);
+  if (state.sniper) { state.collection = ''; state.q = ''; $('search').value = ''; renderCollections(); showTab('feed'); }
+  toast(state.sniper ? 'Снайп включён: новый лот откроется сам' : 'Снайп выключен');
+};
+$('collections').onclick = e => {
+  const button = e.target.closest('[data-slug]');
+  if (!button) return;
+  state.collection = button.dataset.slug;
+  renderCollections(); loadLots();
+};
+$('search').oninput = e => {
+  clearTimeout(state.searchTimer);
+  state.searchTimer = setTimeout(() => { state.q = e.target.value; loadLots(); }, 300);
+};
+$('grid').onclick = e => {
+  const grabButton = e.target.closest('[data-grab]');
+  if (grabButton) return grab(+grabButton.dataset.grab);
+  const card = e.target.closest('[data-id]');
+  if (card) openSheet(state.lots.find(l => l.id === +card.dataset.id));
+};
+$('sheetBody').onclick = async e => {
+  if (e.target.closest('#close')) return closeSheet();
+  if (e.target.closest('#sheetTheme')) return toggleTheme();
+  const copyBtn = e.target.closest('[data-copy]');
+  if (copyBtn) {
+    try {
+      await navigator.clipboard.writeText(copyBtn.dataset.copy);
+      haptic('success');
+      toast('Юзернейм скопирован');
+    } catch { toast(copyBtn.dataset.copy); }
+    return;
+  }
+  const nftBtn = e.target.closest('[data-nft]');
+  if (nftBtn) tg.openTelegramLink(nftBtn.dataset.nft);
+};
+$('action').onclick = () => {
+  if (state.open.state === 'mine') writeOwner();
+  else hasAccess() ? grab(state.open.id) : pay();
+};
+$('subForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    renderSubs(await api('/api/subscriptions', 'POST', {
+      collection: $('subCollection').value,
+      backdrop: $('subBackdrop').value,
+      max_rarity: $('subRarity').value ? +$('subRarity').value : null
+    }));
+    toast('Схема сохранена');
+  } catch (err) { toast(err.message); }
+};
+$('subs').onclick = async e => {
+  const button = e.target.closest('[data-del]');
+  if (button) renderSubs(await api(`/api/subscriptions/${button.dataset.del}`, 'DELETE'));
+};
+tg.BackButton?.onClick(closeSheet);
+
+(async () => {
+  renderHeader();
+  showTab('feed');
+  try {
+    state.me = await api('/api/me');
+    state.skew = state.me.server_time - Math.floor(Date.now() / 1000);
+    renderHeader();
+    renderCollections();
+    $('subCollection').innerHTML = '<option value="">Все коллекции</option>' +
+      state.me.collections.map(c => `<option value="${esc(c.slug)}">${esc(c.title)}</option>`).join('');
+    await loadLots();
+    const linked = +new URLSearchParams(location.search).get('lot');
+    if (linked) openSheet(await api(`/api/lots/${linked}`));
+    tick();
+  } catch (e) {
+    $('status').textContent = 'Нет доступа';
+    toast(e.message);
+  }
+})();
+</script>
+</body>
+</html>
